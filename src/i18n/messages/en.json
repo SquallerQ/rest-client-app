@@ -1,0 +1,22 @@
+{
+  "navigation": {
+    "home": "Home",
+    "history": "History",
+    "variables": "Variables",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
+    "signOut": "Sign Out"
+  },
+  "auth": {
+    "email": "Email",
+    "name": "Name",
+    "password": "Password",
+    "signIn": "Sign In",
+    "signUp": "Sign Up"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "notFound": "Page not found"
+  }
+}

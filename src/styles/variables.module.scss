@@ -1,0 +1,61 @@
+// Theme Colors - Dark
+$dark-primary: #8b6b4e;
+$dark-secondary: #d2b48c;
+$dark-text-primary: #efebe9;
+$dark-text-secondary: #d7ccc8;
+
+// Theme Colors - Light
+$light-primary: #545a64;
+$light-secondary: #bb8653;
+$light-background-default: #fdf9f6;
+$light-background-paper: #fff;
+$light-text-primary: #2e3a47;
+$light-text-secondary: #5c6b7a;
+
+// Base Colors
+$primary-color: #007bff;
+$secondary-color: #6c757d;
+$success-color: #28a745;
+$danger-color: #dc3545;
+$warning-color: #ffc107;
+$text-color: #333;
+$text-muted: #6c757d;
+$border-color: #ccc;
+$background-color: #f8f9fa;
+
+// Spacing
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+// Typography
+$font-family-base: -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, sans-serif;
+$font-size-sm: 14px;
+$font-size-base: 16px;
+$font-size-lg: 18px;
+$font-size-xl: 24px;
+
+// Breakpoints
+$mobile: 768px;
+$tablet: 1024px;
+$desktop: 1200px;
+
+// Border radius
+$border-radius-sm: 2px;
+$border-radius: 4px;
+$border-radius-lg: 8px;
+
+:export {
+  darkPrimary: $dark-primary;
+  darkSecondary: $dark-secondary;
+  darkTextPrimary: $dark-text-primary;
+  darkTextSecondary: $dark-text-secondary;
+  lightBackgroundDefault: $light-background-default;
+  lightBackgroundPaper: $light-background-paper;
+  lightPrimary: $light-primary;
+  lightSecondary: $light-secondary;
+  lightTextPrimary: $light-text-primary;
+  lightTextSecondary: $light-text-secondary;
+}

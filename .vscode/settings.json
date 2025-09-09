@@ -1,0 +1,10 @@
+{
+  "color-picker-universal.languages": ["*", "!css", "!scss"],
+  "color-picker-universal.disable": false,
+  "scss.validate": false,
+  "css.validate": false,
+  "stylelint.validate": ["css", "scss"],
+  "editor.codeActionsOnSave": {
+    "source.fixAll.stylelint": "explicit"
+  },
+}
