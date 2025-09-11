@@ -9,6 +9,7 @@ import styles from './Header.module.scss';
 
 export function Header() {
   const t = useTranslations('navigation');
+  const tRest = useTranslations('rest');
   const { isAuthenticated, user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
@@ -27,6 +28,9 @@ export function Header() {
         </Link>
         {isAuthenticated && (
           <>
+            <Link href="/rest" className={styles.link}>
+              {tRest('title')}
+            </Link>
             <Link href="/history" className={styles.link}>
               {t('history')}
             </Link>

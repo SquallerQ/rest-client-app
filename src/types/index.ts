@@ -12,6 +12,55 @@ export interface AuthState {
   logout: () => Promise<void>;
 }
 
+export interface ErrorDetails {
+  message: string;
+  code?: string;
+  stack?: string;
+}
+
+export interface FirebaseError {
+  code: string;
+  message: string;
+}
+
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
+
+export const HTTP_METHODS: HttpMethod[] = [
+  'GET',
+  'POST',
+  'PUT',
+  'DELETE',
+  'PATCH',
+  'HEAD',
+  'OPTIONS',
+];
+
+export interface RestClientConfig {
+  method: HttpMethod;
+  url: string;
+  headers: Record<string, string>;
+  body: string;
+}
+
+export interface RestClientResponse {
+  statusCode: number;
+  statusText: string;
+  responseBody: string;
+  responseSize: number;
+  duration: number;
+  headers: Record<string, string>;
+}
+
+export interface RestClientError {
+  message: string;
+  code?: string;
+  type: 'network' | 'cors' | 'timeout' | 'parse' | 'unknown';
+}
+
+export interface RestClientProps {
+  initialConfig?: Partial<RestClientConfig>;
+}
+
 export interface RequestHistory {
   id: string;
   userId: string;
@@ -27,14 +76,5 @@ export interface RequestHistory {
   duration: number;
   requestSize: number;
   timestamp: string;
-  errorDetails: {
-    message: string;
-    code?: string;
-    stack?: string;
-  } | null;
-}
-
-export interface FirebaseError {
-  code: string;
-  message: string;
+  errorDetails: ErrorDetails | null;
 }
