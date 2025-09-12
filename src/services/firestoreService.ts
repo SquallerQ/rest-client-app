@@ -1,4 +1,13 @@
-import { addDoc, collection, getDocs, limit, query, where } from 'firebase/firestore';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  limit,
+  query,
+  where,
+} from 'firebase/firestore';
 import { RequestHistory } from '~/types';
 import { db } from '~/utils/firebase';
 
@@ -71,6 +80,41 @@ export class FirestoreService {
 
       throw new Error(
         `Failed to fetch request history: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+    }
+  }
+
+  static async deleteRequestHistory(historyId: string): Promise<void> {
+    try {
+      if (!historyId) {
+        throw new Error('History ID is required');
+      }
+
+      await deleteDoc(doc(db, COLLECTION_NAME, historyId));
+    } catch (error) {
+      throw new Error(
+        `Failed to delete request history: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+    }
+  }
+
+  static async clearUserHistory(userId: string): Promise<void> {
+    try {
+      if (!userId) {
+        throw new Error('User ID is required');
+      }
+
+      const q = query(collection(db, COLLECTION_NAME), where('userId', '==', userId));
+
+      const querySnapshot = await getDocs(q);
+      const deletePromises = querySnapshot.docs.map((document) =>
+        deleteDoc(doc(db, COLLECTION_NAME, document.id)),
+      );
+
+      await Promise.all(deletePromises);
+    } catch (error) {
+      throw new Error(
+        `Failed to clear user history: ${error instanceof Error ? error.message : 'Unknown error'}`,
       );
     }
   }

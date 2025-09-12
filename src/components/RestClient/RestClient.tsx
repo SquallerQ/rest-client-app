@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { toast } from '~/components/ToastProvider/ToastProvider';
 import { useRequestHistory } from '~/hooks/useRequestHistory';
 import {
   HTTP_METHODS,
@@ -121,8 +122,9 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
       const parsed = JSON.parse(config.body);
       const formatted = JSON.stringify(parsed, null, 2);
       updateConfig({ body: formatted });
+      toast.success('JSON formatted successfully');
     } catch {
-      alert(t('invalidJson'));
+      toast.error(t('invalidJson'));
     }
   }, [config.body, updateConfig, t]);
 
@@ -182,13 +184,17 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
   const copyToClipboard = useCallback(async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
+      toast.success('Code copied to clipboard');
     } catch {
-      return;
+      toast.error('Failed to copy to clipboard');
     }
   }, []);
 
   const sendRequest = useCallback(async () => {
-    if (!config.url) return;
+    if (!config.url) {
+      toast.warning('Please enter a URL');
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -235,6 +241,13 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
 
       setResponse(responseData);
 
+      // Show success toast with status code
+      if (fetchResponse.ok) {
+        toast.success(`Request successful (${fetchResponse.status})`);
+      } else {
+        toast.warning(`Request completed with status ${fetchResponse.status}`);
+      }
+
       await saveRequest({
         method: config.method,
         url: config.url,
@@ -249,6 +262,8 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
         requestSize: new Blob([JSON.stringify(config)]).size,
         errorDetails: null,
       });
+
+      toast.info(t('requestSaved'));
     } catch (err) {
       const endTime = Date.now();
       const duration = endTime - startTime;
@@ -273,24 +288,29 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
       }
 
       setError(errorDetails);
+      toast.error(errorDetails.message);
 
-      await saveRequest({
-        method: config.method,
-        url: config.url,
-        headers: config.headers,
-        body: config.body,
-        response: {
-          statusCode: 0,
-          responseBody: '',
-          responseSize: 0,
-        },
-        duration,
-        requestSize: new Blob([JSON.stringify(config)]).size,
-        errorDetails: {
-          message: errorDetails.message,
-          code: errorDetails.code,
-        },
-      });
+      try {
+        await saveRequest({
+          method: config.method,
+          url: config.url,
+          headers: config.headers,
+          body: config.body,
+          response: {
+            statusCode: 0,
+            responseBody: '',
+            responseSize: 0,
+          },
+          duration,
+          requestSize: new Blob([JSON.stringify(config)]).size,
+          errorDetails: {
+            message: errorDetails.message,
+            code: errorDetails.code,
+          },
+        });
+      } catch {
+        toast.error('Failed to save request to history');
+      }
     } finally {
       setLoading(false);
     }

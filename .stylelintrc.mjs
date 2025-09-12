@@ -25,7 +25,12 @@ export default {
   plugins: ['stylelint-scss', 'stylelint-order'],
   rules: {
     'prettier/prettier': true,
-    'selector-class-pattern': '^[a-z][a-zA-Z0-9]*$',
+    'selector-class-pattern': [
+      '^[a-z][a-zA-Z0-9]*$|^Toastify__.*$',
+      {
+        message: 'Expected class selector to be camelCase or a known external class',
+      },
+    ],
     'scss/at-mixin-pattern': '^[a-z][a-zA-Z0-9]*(-[a-z][a-zA-Z0-9]*)*$',
     'scss/at-function-pattern': '^[a-z][a-zA-Z0-9]*(-[a-z][a-zA-Z0-9]*)*$',
     'scss/dollar-variable-pattern': '^[a-z][a-zA-Z0-9]*(-[a-z][a-zA-Z0-9]*)*$',

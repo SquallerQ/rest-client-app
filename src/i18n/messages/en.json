@@ -47,5 +47,16 @@
     "requestFailed": "Request failed",
     "invalidJson": "Invalid JSON format",
     "requestSaved": "Request saved to history"
+  },
+  "history": {
+    "history": "History",
+    "noHistory": "You haven't executed any requests yet",
+    "delete": "Delete",
+    "clearAll": "Clear All",
+    "errorFetch": "Failed to load history",
+    "errorDelete": "Failed to delete request",
+    "errorClear": "Failed to clear history",
+    "confirmDelete": "Are you sure you want to delete this request?",
+    "confirmClear": "Are you sure you want to clear all history?"
   }
 }

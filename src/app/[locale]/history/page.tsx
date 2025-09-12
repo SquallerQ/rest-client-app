@@ -1,15 +1,10 @@
-import { useTranslations } from 'next-intl';
+import { HistoryPage } from '~/components/HistoryPage/HistoryPage';
 import { ProtectedRoute } from '~/components/ProtectedRoute/ProtectedRoute';
 
-export default function HistoryPage() {
-  const t = useTranslations('navigation');
-
+export default function HistoryRoute() {
   return (
     <ProtectedRoute>
-      <main>
-        <h1>{t('history')}</h1>
-        <p>Request history</p>
-      </main>
+      <HistoryPage />
     </ProtectedRoute>
   );
 }
