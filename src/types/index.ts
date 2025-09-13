@@ -42,25 +42,6 @@ export interface RestClientConfig {
   body: string;
 }
 
-// export interface RestClientResponse {
-//   statusCode: number;
-//   statusText: string;
-//   responseBody: string;
-//   responseSize: number;
-//   duration: number;
-//   headers: Record<string, string>;
-// }
-
-// export interface RestClientError {
-//   message: string;
-//   code?: string;
-//   type: 'network' | 'cors' | 'timeout' | 'parse' | 'unknown';
-// }
-
-// export interface RestClientProps {
-//   initialConfig?: Partial<RestClientConfig>;
-// }
-
 export interface RequestHistory {
   id: string;
   userId: string;

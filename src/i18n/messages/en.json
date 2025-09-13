@@ -51,12 +51,23 @@
   "history": {
     "history": "History",
     "noHistory": "You haven't executed any requests yet",
+    "emptyMessage": "It's empty here. Try those options:",
     "delete": "Delete",
     "clearAll": "Clear All",
+    "clearing": "Clearing...",
+    "deleteSuccess": "Request deleted successfully",
+    "clearSuccess": "History cleared successfully",
     "errorFetch": "Failed to load history",
     "errorDelete": "Failed to delete request",
     "errorClear": "Failed to clear history",
     "confirmDelete": "Are you sure you want to delete this request?",
-    "confirmClear": "Are you sure you want to clear all history?"
+    "confirmClear": "Are you sure you want to clear all history?",
+    "status": "Status",
+    "duration": "Duration",
+    "responseSize": "Response Size",
+    "requestSize": "Request Size",
+    "error": "Error",
+    "errorMessage": "Error Message",
+    "errorCode": "Error Code"
   }
 }

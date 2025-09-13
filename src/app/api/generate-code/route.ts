@@ -260,7 +260,6 @@ func main() {
       }
     }
 
-    code += `\n// Обработка ответа\n`;
     code += `xhr.onreadystatechange = function () {\n`;
     code += `  if (xhr.readyState === XMLHttpRequest.DONE) {\n`;
     code += `    if (xhr.status >= 200 && xhr.status < 300) {\n`;
