@@ -6,16 +6,17 @@ import { useTranslations } from 'next-intl';
 import { toast } from '~/components/ToastProvider/ToastProvider';
 import { useRequestHistory } from '~/hooks/useRequestHistory';
 import {
+  CodeTabType,
+  ExecuteRequestResponse,
+  GeneratedCodeResponse,
   HTTP_METHODS,
   RestClientConfig,
   RestClientError,
   RestClientProps,
   RestClientResponse,
-} from '~/types';
+  TabType,
+} from './types';
 import styles from './RestClient.module.scss';
-
-type TabType = 'headers' | 'body';
-type CodeTabType = 'curl' | 'fetch';
 
 export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) => {
   const t = useTranslations('rest');
@@ -36,6 +37,8 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
 
   const [activeTab, setActiveTab] = useState<TabType>('headers');
   const [activeCodeTab, setActiveCodeTab] = useState<CodeTabType>('curl');
+  const [generatedCode, setGeneratedCode] = useState<string>('');
+  const [codeLoading, setCodeLoading] = useState(false);
 
   const updateUrl = useCallback(() => {
     if (!config.url) {
@@ -44,20 +47,23 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
 
     try {
       const encodedUrl = btoa(config.url);
-      const encodedBody = config.body ? btoa(config.body) : btoa('{}');
+      const shouldIncludeBody = ['POST', 'PUT', 'PATCH'].includes(config.method) && config.body;
+      const encodedBody = shouldIncludeBody ? btoa(config.body) : btoa('{}');
 
       const searchParams = new URLSearchParams();
       Object.entries(config.headers).forEach(([key, value]) => {
         if (key && value) {
-          searchParams.set(key, value);
+          searchParams.set(key, encodeURIComponent(value));
         }
       });
 
       const locale = pathname.split('/')[1] || 'en';
 
-      const newUrl = `/${locale}/rest/${config.method}/${encodedUrl}/${encodedBody}${
-        searchParams.toString() ? `?${searchParams.toString()}` : ''
-      }`;
+      let newUrl = `/${locale}/rest/${config.method}/${encodedUrl}/${encodedBody}`;
+
+      if (searchParams.toString()) {
+        newUrl += `?${searchParams.toString()}`;
+      }
 
       router.replace(newUrl, { scroll: false });
     } catch {
@@ -69,6 +75,51 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     const timeoutId = setTimeout(updateUrl, 500);
     return () => clearTimeout(timeoutId);
   }, [updateUrl]);
+
+  useEffect(() => {
+    if (config.url) {
+      generateCode();
+    } else {
+      setGeneratedCode('');
+    }
+  }, [config, activeCodeTab]);
+
+  const generateCode = useCallback(async () => {
+    if (!config.url) {
+      setGeneratedCode('');
+      return;
+    }
+
+    setCodeLoading(true);
+
+    try {
+      const response = await fetch('/api/generate-code', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          selectedLanguage: activeCodeTab,
+          method: config.method,
+          url: config.url,
+          headers: config.headers,
+          body: config.body,
+        }),
+      });
+
+      const data: GeneratedCodeResponse = await response.json();
+
+      if (data.success) {
+        setGeneratedCode(data.code);
+      } else {
+        setGeneratedCode(`Error generating code: ${data.error}`);
+      }
+    } catch {
+      setGeneratedCode('Failed to generate code');
+    } finally {
+      setCodeLoading(false);
+    }
+  }, [config, activeCodeTab]);
 
   const updateConfig = useCallback((updates: Partial<RestClientConfig>) => {
     setConfig((prev) => ({ ...prev, ...updates }));
@@ -128,59 +179,6 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     }
   }, [config.body, updateConfig, t]);
 
-  const generateCurlCommand = useCallback(() => {
-    if (!config.url) return '';
-
-    let command = `curl -X ${config.method}`;
-
-    Object.entries(config.headers).forEach(([key, value]) => {
-      if (key && value) {
-        command += ` \\\n  -H "${key}: ${value}"`;
-      }
-    });
-
-    if (config.body && ['POST', 'PUT', 'PATCH'].includes(config.method)) {
-      command += ` \\\n  -d '${config.body}'`;
-    }
-
-    command += ` \\\n  "${config.url}"`;
-
-    return command;
-  }, [config]);
-
-  const generateFetchCode = useCallback(() => {
-    if (!config.url) return '';
-
-    const options: RequestInit = {
-      method: config.method,
-    };
-
-    if (Object.keys(config.headers).length > 0) {
-      options.headers = {};
-      Object.entries(config.headers).forEach(([key, value]) => {
-        if (key && value) {
-          (options.headers as Record<string, string>)[key] = value;
-        }
-      });
-    }
-
-    if (config.body && ['POST', 'PUT', 'PATCH'].includes(config.method)) {
-      options.body = config.body;
-    }
-
-    const optionsStr = JSON.stringify(options, null, 2);
-
-    return `fetch("${config.url}", ${optionsStr})
-  .then(response => {
-    if (!response.ok) {
-      throw new Error(\`HTTP error! status: \${response.status}\`);
-    }
-    return response.json();
-  })
-  .then(data => console.log(data))
-  .catch(error => console.error('Error:', error));`;
-  }, [config]);
-
   const copyToClipboard = useCallback(async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -200,116 +198,95 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     setError(null);
     setResponse(null);
 
-    const startTime = Date.now();
-
     try {
-      const fetchOptions: RequestInit = {
-        method: config.method,
-        headers: {},
-      };
-
-      Object.entries(config.headers).forEach(([key, value]) => {
-        if (key && value) {
-          (fetchOptions.headers as Record<string, string>)[key] = value;
-        }
-      });
-
-      if (config.body && ['POST', 'PUT', 'PATCH'].includes(config.method)) {
-        fetchOptions.body = config.body;
-      }
-
-      const fetchResponse = await fetch(config.url, fetchOptions);
-      const endTime = Date.now();
-      const duration = endTime - startTime;
-
-      const responseText = await fetchResponse.text();
-      const responseSize = new Blob([responseText]).size;
-
-      const responseHeaders: Record<string, string> = {};
-      fetchResponse.headers.forEach((value, key) => {
-        responseHeaders[key] = value;
-      });
-
-      const responseData: RestClientResponse = {
-        statusCode: fetchResponse.status,
-        statusText: fetchResponse.statusText,
-        responseBody: responseText,
-        responseSize,
-        duration,
-        headers: responseHeaders,
-      };
-
-      setResponse(responseData);
-
-      if (fetchResponse.ok) {
-        toast.success(`Request successful (${fetchResponse.status})`);
-      } else {
-        toast.warning(`Request completed with status ${fetchResponse.status}`);
-      }
-
-      await saveRequest({
-        method: config.method,
-        url: config.url,
-        headers: config.headers,
-        body: config.body,
-        response: {
-          statusCode: responseData.statusCode,
-          responseBody: responseData.responseBody,
-          responseSize: responseData.responseSize,
+      const response = await fetch('/api/execute-request', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        duration,
-        requestSize: new Blob([JSON.stringify(config)]).size,
-        errorDetails: null,
+        body: JSON.stringify({
+          method: config.method,
+          url: config.url,
+          headers: config.headers,
+          body: config.body,
+        }),
       });
 
-      toast.info(t('requestSaved'));
-    } catch (err) {
-      const endTime = Date.now();
-      const duration = endTime - startTime;
+      const data: ExecuteRequestResponse = await response.json();
 
-      let errorDetails: RestClientError;
+      if (data.success && data.response) {
+        setResponse(data.response);
 
-      if (err instanceof TypeError && err.message.includes('fetch')) {
-        errorDetails = {
-          message: t('corsError'),
-          type: 'cors',
-        };
-      } else if (err instanceof Error) {
-        errorDetails = {
-          message: err.message,
-          type: 'network',
-        };
-      } else {
-        errorDetails = {
-          message: t('networkError'),
-          type: 'unknown',
-        };
-      }
+        if (data.response.statusCode >= 200 && data.response.statusCode < 300) {
+          toast.success(`Request successful (${data.response.statusCode})`);
+        } else {
+          toast.warning(`Request completed with status ${data.response.statusCode}`);
+        }
 
-      setError(errorDetails);
-      toast.error(errorDetails.message);
-
-      try {
         await saveRequest({
           method: config.method,
           url: config.url,
           headers: config.headers,
           body: config.body,
           response: {
-            statusCode: 0,
-            responseBody: '',
-            responseSize: 0,
+            statusCode: data.response.statusCode,
+            responseBody: data.response.responseBody,
+            responseSize: data.response.responseSize,
           },
-          duration,
+          duration: data.response.duration,
           requestSize: new Blob([JSON.stringify(config)]).size,
-          errorDetails: {
-            message: errorDetails.message,
-            code: errorDetails.code,
-          },
+          errorDetails: null,
         });
-      } catch {
-        toast.error('Failed to save request to history');
+
+        toast.info(t('requestSaved'));
+      } else if (data.error) {
+        const allowedTypes: RestClientError['type'][] = [
+          'network',
+          'cors',
+          'timeout',
+          'parse',
+          'unknown',
+        ];
+        const errorDetails: RestClientError = {
+          message: data.error.message,
+          type: allowedTypes.includes(data.error.type as RestClientError['type'])
+            ? (data.error.type as RestClientError['type'])
+            : 'unknown',
+        };
+
+        setError(errorDetails);
+        toast.error(errorDetails.message);
+
+        try {
+          await saveRequest({
+            method: config.method,
+            url: config.url,
+            headers: config.headers,
+            body: config.body,
+            response: {
+              statusCode: 0,
+              responseBody: '',
+              responseSize: 0,
+            },
+            duration: data.error.duration || 0,
+            requestSize: new Blob([JSON.stringify(config)]).size,
+            errorDetails: {
+              message: errorDetails.message,
+            },
+          });
+        } catch {
+          toast.error('Failed to save request to history');
+        }
       }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
+      const errorDetails: RestClientError = {
+        message: `Client error: ${errorMessage}`,
+        type: 'unknown',
+      };
+
+      setError(errorDetails);
+      toast.error(errorDetails.message);
     } finally {
       setLoading(false);
     }
@@ -440,13 +417,49 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
                 onClick={() => setActiveCodeTab('curl')}
                 className={`${styles.codeTabButton} ${activeCodeTab === 'curl' ? styles.active : ''}`}
               >
-                {t('curl')}
+                cURL
               </button>
               <button
-                onClick={() => setActiveCodeTab('fetch')}
-                className={`${styles.codeTabButton} ${activeCodeTab === 'fetch' ? styles.active : ''}`}
+                onClick={() => setActiveCodeTab('javascript')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'javascript' ? styles.active : ''}`}
               >
-                {t('fetch')}
+                JavaScript
+              </button>
+              <button
+                onClick={() => setActiveCodeTab('xhr')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'xhr' ? styles.active : ''}`}
+              >
+                JavaScript (XHR)
+              </button>
+              <button
+                onClick={() => setActiveCodeTab('python')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'python' ? styles.active : ''}`}
+              >
+                Python
+              </button>
+              <button
+                onClick={() => setActiveCodeTab('nodejs')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'nodejs' ? styles.active : ''}`}
+              >
+                Node.js
+              </button>
+              <button
+                onClick={() => setActiveCodeTab('java')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'java' ? styles.active : ''}`}
+              >
+                Java
+              </button>
+              <button
+                onClick={() => setActiveCodeTab('csharp')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'csharp' ? styles.active : ''}`}
+              >
+                C#
+              </button>
+              <button
+                onClick={() => setActiveCodeTab('go')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'go' ? styles.active : ''}`}
+              >
+                Go
               </button>
             </div>
           </div>
@@ -454,16 +467,15 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
           {config.url ? (
             <div className={styles.codeBlock}>
               <button
-                onClick={() =>
-                  copyToClipboard(
-                    activeCodeTab === 'curl' ? generateCurlCommand() : generateFetchCode(),
-                  )
-                }
+                onClick={() => copyToClipboard(generatedCode)}
                 className={styles.copyButton}
+                disabled={codeLoading || !generatedCode}
               >
                 {t('copyCode')}
               </button>
-              <code>{activeCodeTab === 'curl' ? generateCurlCommand() : generateFetchCode()}</code>
+              <code className={styles.code}>
+                {codeLoading ? 'Generating code...' : generatedCode || 'No code generated'}
+              </code>
             </div>
           ) : (
             <div className={styles.noCode}>{t('insufficientData')}</div>
