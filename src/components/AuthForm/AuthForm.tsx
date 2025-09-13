@@ -58,63 +58,64 @@ export function AuthForm({ type, title }: AuthFormProps) {
   };
 
   return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>{title}</h1>
+    <main className={styles.main}>
+      <div className={styles.container}>
+        <h1 className={styles.title}>{title}</h1>
+        {error && <div className={styles.error}>{error}</div>}
 
-      {error && <div className={styles.error}>{error}</div>}
+        <form onSubmit={handleSubmit}>
+          {type === 'signup' && (
+            <div className={styles.formGroup}>
+              <label htmlFor="name" className={styles.label}>
+                {t('name')}
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                className={styles.input}
+              />
+            </div>
+          )}
 
-      <form onSubmit={handleSubmit}>
-        {type === 'signup' && (
           <div className={styles.formGroup}>
-            <label htmlFor="name" className={styles.label}>
-              {t('name')}
+            <label htmlFor="email" className={styles.label}>
+              {t('email')}
             </label>
             <input
-              type="text"
-              id="name"
-              name="name"
-              value={formData.name}
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
               onChange={handleChange}
+              required
               className={styles.input}
             />
           </div>
-        )}
 
-        <div className={styles.formGroup}>
-          <label htmlFor="email" className={styles.label}>
-            {t('email')}
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            className={styles.input}
-          />
-        </div>
+          <div className={styles.formGroup}>
+            <label htmlFor="password" className={styles.label}>
+              {t('password')}
+            </label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+              minLength={6}
+              className={styles.input}
+            />
+          </div>
 
-        <div className={styles.formGroup}>
-          <label htmlFor="password" className={styles.label}>
-            {t('password')}
-          </label>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-            minLength={6}
-            className={styles.input}
-          />
-        </div>
-
-        <button type="submit" disabled={loading} className={styles.submitButton}>
-          {loading ? 'Loading...' : type === 'signin' ? t('signIn') : t('signUp')}
-        </button>
-      </form>
-    </div>
+          <button type="submit" disabled={loading} className={styles.submitButton}>
+            {loading ? 'Loading...' : type === 'signin' ? t('signIn') : t('signUp')}
+          </button>
+        </form>
+      </div>
+    </main>
   );
 }

@@ -1,63 +1,82 @@
 .container {
-  max-width: 400px;
-  padding: 20px;
-  margin: 0 auto;
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  margin: 0 auto 100px;
+  background-color: var(--background-page);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+  transition: all 0.3s ease;
 }
 
 .title {
-  margin-bottom: 16px;
-  color: #4b0082;
+  margin-bottom: 1.5rem;
+  color: var(--text-color);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
 }
 
 .error {
-  padding: 8px;
-  border: 1px solid #ff4d4f;
-  border-radius: 4px;
-  margin-bottom: 16px;
-  background-color: #ffe6e6;
-  color: #ff4d4f;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--server-error-color);
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  background-color: var(--client-error-color);
+  color: var(--server-error-color);
+  font-size: 0.9rem;
 }
 
 .formGroup {
-  margin-bottom: 16px;
+  width: 100%;
+  margin-bottom: 1rem;
 
   &:last-child {
-    margin-bottom: 24px;
+    margin-bottom: 1.5rem;
   }
 }
 
 .label {
   display: block;
-  margin-bottom: 4px;
-  color: #000;
+  margin-bottom: 0.4rem;
+  color: var(--text-color);
   font-weight: 500;
 }
 
 .input {
   width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
   background-color: #fff;
-  font-size: 16px;
-  transition: border-color 0.3s;
+  color: var(--text-color);
+  font-size: 1rem;
+  transition: all 0.3s ease;
 
   &:focus {
-    border-color: #4b0082;
+    border-color: var(--nav-hover);
     outline: none;
   }
 }
 
 .submitButton {
   width: 100%;
-  padding: 12px;
+  padding: 0.9rem;
   border: none;
-  border-radius: 4px;
-  background-color: #4b0082;
-  color: white;
+  border-radius: 999px;
+  margin-top: 10px;
+  background-color: var(--button-color);
+  color: #fff;
   cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
 
   &:disabled {
     background-color: #999;
@@ -65,6 +84,7 @@
   }
 
   &:hover:not(:disabled) {
-    background-color: #6a0dad;
+    background-color: var(--button-hover);
+    color: #fff;
   }
 }

@@ -89,56 +89,58 @@ export function HistoryPage() {
   }
 
   return (
-    <div className={styles.container}>
-      <h1 className={styles.title}>{t('history.history')}</h1>
-      {history.length === 0 ? (
-        <div className={styles.noHistory}>
-          <p className={styles.noHistoryText}>{t('history.noHistory')}</p>
-          <button className={styles.restButton} onClick={() => router.push('/rest')}>
-            {t('rest.title')}
-          </button>
-        </div>
-      ) : (
-        <div className={styles.historyContent}>
-          <div className={styles.actions}>
-            <button
-              className={styles.clearButton}
-              onClick={handleClearAllHistory}
-              disabled={history.length === 0}
-            >
-              {t('history.clearAll')}
+    <main className={styles.main}>
+      <div className={styles.container}>
+        <h1 className={styles.title}>{t('history.history')}</h1>
+        {history.length === 0 ? (
+          <div className={styles.noHistory}>
+            <p className={styles.noHistoryText}>{t('history.noHistory')}</p>
+            <button className={styles.restButton} onClick={() => router.push('/rest')}>
+              {t('rest.title')}
             </button>
           </div>
-          <div className={styles.historyList}>
-            {history.map((request) => (
-              <div key={request.id} className={styles.historyItem}>
-                <div
-                  className={styles.requestInfo}
-                  onClick={() => handleNavigateToRequest(request)}
-                >
-                  <div className={styles.requestHeader}>
-                    <span className={styles.method}>{request.method}</span>
-                    <span className={styles.url}>{request.url}</span>
+        ) : (
+          <div className={styles.historyContent}>
+            <div className={styles.actions}>
+              <button
+                className={styles.clearButton}
+                onClick={handleClearAllHistory}
+                disabled={history.length === 0}
+              >
+                {t('history.clearAll')}
+              </button>
+            </div>
+            <div className={styles.historyList}>
+              {history.map((request) => (
+                <div key={request.id} className={styles.historyItem}>
+                  <div
+                    className={styles.requestInfo}
+                    onClick={() => handleNavigateToRequest(request)}
+                  >
+                    <div className={styles.requestHeader}>
+                      <span className={styles.method}>{request.method}</span>
+                      <span className={styles.url}>{request.url}</span>
+                    </div>
+                    <div className={styles.requestMeta}>
+                      <span className={styles.status}> Status: {request.response.statusCode} </span>
+                      <span className={styles.timestamp}>{formatTimestamp(request.timestamp)}</span>
+                    </div>
                   </div>
-                  <div className={styles.requestMeta}>
-                    <span className={styles.status}> Status: {request.response.statusCode} </span>
-                    <span className={styles.timestamp}> {formatTimestamp(request.timestamp)} </span>
-                  </div>
+                  <button
+                    className={styles.deleteButton}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteRequest(request.id);
+                    }}
+                  >
+                    {t('history.delete')}
+                  </button>
                 </div>
-                <button
-                  className={styles.deleteButton}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteRequest(request.id);
-                  }}
-                >
-                  {t('history.delete')}
-                </button>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </main>
   );
 }

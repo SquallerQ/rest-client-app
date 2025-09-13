@@ -69,12 +69,9 @@ export default function RestClientPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container">
-        <h1>{t('title')}</h1>
-        <Suspense fallback={<div>{t('loading')}</div>}>
-          <RestClient initialConfig={initialConfig} />
-        </Suspense>
-      </div>
+      <Suspense fallback={<div>{t('loading')}</div>}>
+        <RestClient initialConfig={initialConfig} />
+      </Suspense>
     </ProtectedRoute>
   );
 }

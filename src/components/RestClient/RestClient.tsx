@@ -241,7 +241,6 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
 
       setResponse(responseData);
 
-      // Show success toast with status code
       if (fetchResponse.ok) {
         toast.success(`Request successful (${fetchResponse.status})`);
       } else {
@@ -332,174 +331,179 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
   }, []);
 
   return (
-    <div className={styles.restClient}>
-      <section className={styles.requestSection}>
-        <div className={styles.methodUrlRow}>
-          <select
-            value={config.method}
-            onChange={(e) => updateConfig({ method: e.target.value as RestClientConfig['method'] })}
-            className={styles.methodSelect}
-          >
-            {HTTP_METHODS.map((method) => (
-              <option key={method} value={method}>
-                {method}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="url"
-            value={config.url}
-            onChange={(e) => updateConfig({ url: e.target.value })}
-            placeholder="https://api.example.com/endpoint"
-            className={styles.urlInput}
-          />
-
-          <button
-            onClick={sendRequest}
-            disabled={!config.url || loading}
-            className={`${styles.sendButton} ${loading ? styles.loading : ''}`}
-          >
-            {t('sendRequest')}
-          </button>
-        </div>
-
-        <div className={styles.tabsContainer}>
-          <div className={styles.tabs}>
-            <button
-              onClick={() => setActiveTab('headers')}
-              className={`${styles.tabButton} ${activeTab === 'headers' ? styles.active : ''}`}
+    <main className={styles.main}>
+      <div className={styles.restClient}>
+        <section className={styles.requestSection}>
+          <h1 className={styles.title}>{t('title')}</h1>
+          <div className={styles.methodUrlRow}>
+            <select
+              value={config.method}
+              onChange={(e) =>
+                updateConfig({ method: e.target.value as RestClientConfig['method'] })
+              }
+              className={styles.methodSelect}
             >
-              {t('headers')}
-            </button>
+              {HTTP_METHODS.map((method) => (
+                <option key={method} value={method}>
+                  {method}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="url"
+              value={config.url}
+              onChange={(e) => updateConfig({ url: e.target.value })}
+              placeholder="https://api.example.com/endpoint"
+              className={styles.urlInput}
+            />
+
             <button
-              onClick={() => setActiveTab('body')}
-              className={`${styles.tabButton} ${activeTab === 'body' ? styles.active : ''}`}
+              onClick={sendRequest}
+              disabled={!config.url || loading}
+              className={`${styles.sendButton} ${loading ? styles.loading : ''}`}
             >
-              {t('body')}
+              {t('sendRequest')}
             </button>
           </div>
 
-          <div className={styles.tabContent}>
-            {activeTab === 'headers' && (
-              <div className={styles.headersContainer}>
-                {Object.entries(config.headers).map(([key, value]) => (
-                  <div key={key} className={styles.headerRow}>
-                    <input
-                      type="text"
-                      value={key}
-                      onChange={(e) => updateHeaderKey(key, e.target.value)}
-                      placeholder={t('key')}
-                      className={styles.headerInput}
-                    />
-                    <input
-                      type="text"
-                      value={value}
-                      onChange={(e) => updateHeaderValue(key, e.target.value)}
-                      placeholder={t('value')}
-                      className={styles.headerInput}
-                    />
-                    <button onClick={() => removeHeader(key)} className={styles.removeButton}>
-                      {t('removeHeader')}
-                    </button>
-                  </div>
-                ))}
-                <button onClick={addHeader} className={styles.addButton}>
-                  {t('addHeader')}
-                </button>
-              </div>
-            )}
+          <div className={styles.tabsContainer}>
+            <div className={styles.tabs}>
+              <button
+                onClick={() => setActiveTab('headers')}
+                className={`${styles.tabButton} ${activeTab === 'headers' ? styles.active : ''}`}
+              >
+                {t('headers')}
+              </button>
+              <button
+                onClick={() => setActiveTab('body')}
+                className={`${styles.tabButton} ${activeTab === 'body' ? styles.active : ''}`}
+              >
+                {t('body')}
+              </button>
+            </div>
 
-            {activeTab === 'body' && (
-              <div className={styles.bodyContainer}>
-                <div className={styles.bodyActions}>
-                  <button onClick={prettifyJson} className={styles.prettifyButton}>
-                    {t('prettify')}
+            <div className={styles.tabContent}>
+              {activeTab === 'headers' && (
+                <div className={styles.headersContainer}>
+                  {Object.entries(config.headers).map(([key, value]) => (
+                    <div key={key} className={styles.headerRow}>
+                      <input
+                        type="text"
+                        value={key}
+                        onChange={(e) => updateHeaderKey(key, e.target.value)}
+                        placeholder={t('key')}
+                        className={styles.headerInput}
+                      />
+                      <input
+                        type="text"
+                        value={value}
+                        onChange={(e) => updateHeaderValue(key, e.target.value)}
+                        placeholder={t('value')}
+                        className={styles.headerInput}
+                      />
+                      <button onClick={() => removeHeader(key)} className={styles.removeButton}>
+                        {t('removeHeader')}
+                      </button>
+                    </div>
+                  ))}
+                  <button onClick={addHeader} className={styles.addButton}>
+                    {t('addHeader')}
                   </button>
                 </div>
-                <textarea
-                  value={config.body}
-                  onChange={(e) => updateConfig({ body: e.target.value })}
-                  placeholder='{"key": "value"}'
-                  className={styles.bodyTextarea}
-                />
+              )}
+
+              {activeTab === 'body' && (
+                <div className={styles.bodyContainer}>
+                  <div className={styles.bodyActions}>
+                    <button onClick={prettifyJson} className={styles.prettifyButton}>
+                      {t('prettify')}
+                    </button>
+                  </div>
+                  <textarea
+                    value={config.body}
+                    onChange={(e) => updateConfig({ body: e.target.value })}
+                    placeholder='{"key": "value"}'
+                    className={styles.bodyTextarea}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.codeSection}>
+          <div className={styles.codeHeader}>
+            <h3 className={styles.codeTitle}>{t('generatedCode')}</h3>
+            <div className={styles.codeTabs}>
+              <button
+                onClick={() => setActiveCodeTab('curl')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'curl' ? styles.active : ''}`}
+              >
+                {t('curl')}
+              </button>
+              <button
+                onClick={() => setActiveCodeTab('fetch')}
+                className={`${styles.codeTabButton} ${activeCodeTab === 'fetch' ? styles.active : ''}`}
+              >
+                {t('fetch')}
+              </button>
+            </div>
+          </div>
+
+          {config.url ? (
+            <div className={styles.codeBlock}>
+              <button
+                onClick={() =>
+                  copyToClipboard(
+                    activeCodeTab === 'curl' ? generateCurlCommand() : generateFetchCode(),
+                  )
+                }
+                className={styles.copyButton}
+              >
+                {t('copyCode')}
+              </button>
+              <code>{activeCodeTab === 'curl' ? generateCurlCommand() : generateFetchCode()}</code>
+            </div>
+          ) : (
+            <div className={styles.noCode}>{t('insufficientData')}</div>
+          )}
+        </section>
+
+        <section className={styles.responseSection}>
+          <div className={styles.responseHeader}>
+            <h3 className={styles.responseTitle}>{t('response')}</h3>
+            {response && (
+              <div className={styles.responseStats}>
+                <div className={styles.responseStat}>
+                  <span className={styles.label}>{t('status')}:</span>
+                  <span
+                    className={`${styles.statusCode} ${styles[getStatusCodeClass(response.statusCode)]}`}
+                  >
+                    {response.statusCode} {response.statusText}
+                  </span>
+                </div>
+                <div className={styles.responseStat}>
+                  <span className={styles.label}>{t('size')}:</span>
+                  <span>{formatBytes(response.responseSize)}</span>
+                </div>
+                <div className={styles.responseStat}>
+                  <span className={styles.label}>{t('duration')}:</span>
+                  <span>{response.duration}ms</span>
+                </div>
               </div>
             )}
           </div>
-        </div>
-      </section>
 
-      <section className={styles.codeSection}>
-        <div className={styles.codeHeader}>
-          <h3 className={styles.codeTitle}>{t('generatedCode')}</h3>
-          <div className={styles.codeTabs}>
-            <button
-              onClick={() => setActiveCodeTab('curl')}
-              className={`${styles.codeTabButton} ${activeCodeTab === 'curl' ? styles.active : ''}`}
-            >
-              {t('curl')}
-            </button>
-            <button
-              onClick={() => setActiveCodeTab('fetch')}
-              className={`${styles.codeTabButton} ${activeCodeTab === 'fetch' ? styles.active : ''}`}
-            >
-              {t('fetch')}
-            </button>
-          </div>
-        </div>
+          {error && <div className={styles.errorMessage}>{error.message}</div>}
 
-        {config.url ? (
-          <div className={styles.codeBlock}>
-            <button
-              onClick={() =>
-                copyToClipboard(
-                  activeCodeTab === 'curl' ? generateCurlCommand() : generateFetchCode(),
-                )
-              }
-              className={styles.copyButton}
-            >
-              {t('copyCode')}
-            </button>
-            <code>{activeCodeTab === 'curl' ? generateCurlCommand() : generateFetchCode()}</code>
-          </div>
-        ) : (
-          <div className={styles.noCode}>{t('insufficientData')}</div>
-        )}
-      </section>
-
-      <section className={styles.responseSection}>
-        <div className={styles.responseHeader}>
-          <h3 className={styles.responseTitle}>{t('response')}</h3>
-          {response && (
-            <div className={styles.responseStats}>
-              <div className={styles.responseStat}>
-                <span className={styles.label}>{t('status')}:</span>
-                <span
-                  className={`${styles.statusCode} ${styles[getStatusCodeClass(response.statusCode)]}`}
-                >
-                  {response.statusCode} {response.statusText}
-                </span>
-              </div>
-              <div className={styles.responseStat}>
-                <span className={styles.label}>{t('size')}:</span>
-                <span>{formatBytes(response.responseSize)}</span>
-              </div>
-              <div className={styles.responseStat}>
-                <span className={styles.label}>{t('duration')}:</span>
-                <span>{response.duration}ms</span>
-              </div>
-            </div>
+          {response ? (
+            <div className={styles.responseBody}>{response.responseBody || t('noResponse')}</div>
+          ) : (
+            <div className={styles.noResponse}>{t('noResponse')}</div>
           )}
-        </div>
-
-        {error && <div className={styles.errorMessage}>{error.message}</div>}
-
-        {response ? (
-          <div className={styles.responseBody}>{response.responseBody || t('noResponse')}</div>
-        ) : (
-          <div className={styles.noResponse}>{t('noResponse')}</div>
-        )}
-      </section>
-    </div>
+        </section>
+      </div>
+    </main>
   );
 };

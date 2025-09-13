@@ -1,0 +1,32 @@
+.themeToggle {
+  position: relative;
+  width: 60px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: var(--border-color);
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: var(--accent-color);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.themeToggleCircle {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translateX(var(--toggle-x, 0));
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}

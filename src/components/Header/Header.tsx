@@ -6,12 +6,13 @@ import { useTheme } from '~/context/ThemeContext';
 import { Link } from '~/i18n/navigation';
 import { LanguageToggle } from './LanguageToggle';
 import styles from './Header.module.scss';
+import toggleStyles from './ThemeToggle.module.scss';
 
 export function Header() {
   const t = useTranslations('navigation');
   const tRest = useTranslations('rest');
   const { isAuthenticated, user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { toggleTheme } = useTheme();
 
   const handleLogout = async () => {
     await logout();
@@ -42,8 +43,12 @@ export function Header() {
       </nav>
 
       <div className={styles.actions}>
-        <button onClick={toggleTheme} className={styles.themeToggle}>
-          {theme === 'light' ? '[DARK]' : '[LIGHT]'}
+        <button
+          onClick={toggleTheme}
+          className={toggleStyles.themeToggle}
+          aria-label="Toggle theme"
+        >
+          <div className={toggleStyles.themeToggleCircle}></div>
         </button>
         <LanguageToggle />
         {isAuthenticated ? (

@@ -1,9 +1,7 @@
 'use client';
 
-import CssBaseline from '@mui/material/CssBaseline';
-import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
+import { useEffect } from 'react';
 import { useTheme } from '~/context/ThemeContext';
-import { darkTheme, lightTheme } from '~/theme';
 
 interface ThemeProviderProps {
   children: React.ReactNode;
@@ -11,12 +9,11 @@ interface ThemeProviderProps {
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
   const { theme } = useTheme();
-  const currentTheme = theme === 'light' ? lightTheme : darkTheme;
 
-  return (
-    <MuiThemeProvider theme={currentTheme}>
-      <CssBaseline />
-      {children}
-    </MuiThemeProvider>
-  );
+  useEffect(() => {
+    document.body.className = theme;
+    document.documentElement.className = theme;
+  }, [theme]);
+
+  return <>{children}</>;
 }

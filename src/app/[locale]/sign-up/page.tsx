@@ -4,9 +4,5 @@ import { AuthForm } from '~/components/AuthForm/AuthForm';
 export default function SignUpPage() {
   const t = useTranslations('auth');
 
-  return (
-    <main>
-      <AuthForm type="signup" title={t('signUp')} />
-    </main>
-  );
+  return <AuthForm type="signup" title={t('signUp')} />;
 }
