@@ -46,7 +46,9 @@
     "corsError": "Помилка CORS - запит заблоковано браузером",
     "requestFailed": "Запит не виконано",
     "invalidJson": "Невірний формат JSON",
-    "requestSaved": "Запит збережено в історію"
+    "requestSaved": "Запит збережено в історію",
+    "availableVariables": "Доступні змінні",
+    "variablesReplaced": "Змінні будуть замінені на їхні значення під час надсилання запиту"
   },
   "history": {
     "history": "Історія",
@@ -69,5 +71,35 @@
     "error": "Помилка",
     "errorMessage": "Повідомлення про помилку",
     "errorCode": "Код помилки"
+  },
+  "variables": {
+    "loading": "Завантаження змінних...",
+    "title": "Змінні",
+    "description": "Керуйте змінними для ваших REST API запитів.",
+    "addVariable": "Додати змінну",
+    "variableName": "Назва змінної",
+    "variableValue": "Значення",
+    "variableNamePlaceholder": "напр., endpoint",
+    "variableValuePlaceholder": "напр., posts",
+    "existingVariables": "Наявні змінні",
+    "noVariables": "Ще не визначено жодної змінної",
+    "noVariablesHint": "Додайте змінну, щоб використовувати її у ваших API запитах",
+    "name": "Назва",
+    "value": "Значення",
+    "reference": "Посилання",
+    "edit": "Редагувати",
+    "remove": "Видалити",
+    "save": "Зберегти",
+    "cancel": "Скасувати",
+    "copyReference": "Копіювати посилання до буфера обміну",
+    "variableNameRequired": "Назва змінної обов’язкова",
+    "invalidVariableName": "Назва змінної має починатися з літери або підкреслення і містити лише літери, цифри або підкреслення",
+    "variableExists": "Змінна з такою назвою вже існує",
+    "variableAdded": "Змінну успішно додано",
+    "variableUpdated": "Змінну успішно оновлено",
+    "variableRemoved": "Змінну успішно видалено",
+    "referenceCopied": "Посилання на змінну скопійовано до буфера обміну",
+    "copyFailed": "Не вдалося скопіювати до буфера обміну",
+    "emptyValue": "(порожньо)"
   }
 }

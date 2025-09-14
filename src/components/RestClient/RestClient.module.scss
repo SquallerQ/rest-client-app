@@ -384,3 +384,23 @@
   font-size: 0.9rem;
   text-align: center;
 }
+
+.variablesInfo {
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-size: 0.875rem;
+}
+
+.variableTag {
+  padding: 0.125rem 0.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  background-color: var(--accent-color);
+  color: var(--text-color);
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+}

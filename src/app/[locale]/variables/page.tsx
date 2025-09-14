@@ -1,15 +1,35 @@
+import { lazy, Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 import { ProtectedRoute } from '~/components/ProtectedRoute/ProtectedRoute';
 
-export default function VariablesPage() {
-  const t = useTranslations('navigation');
+const VariablesPage = lazy(() =>
+  import('~/components/VariablesPage/VariablesPage').then((module) => ({
+    default: module.VariablesPage,
+  })),
+);
+
+export default function VariablesRoute() {
+  const t = useTranslations('variables');
 
   return (
     <ProtectedRoute>
-      <main>
-        <h1>{t('variables')}</h1>
-        <p>Environment variables will be managed here</p>
-      </main>
+      <Suspense
+        fallback={
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: '50vh',
+              fontSize: '18px',
+            }}
+          >
+            {t('loading')}
+          </div>
+        }
+      >
+        <VariablesPage />
+      </Suspense>
     </ProtectedRoute>
   );
 }

@@ -1,10 +1,10 @@
 'use client';
-
 import React, { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from '~/components/ToastProvider/ToastProvider';
 import { useAuth } from '~/context/AuthContext';
+import { useVariables } from '~/context/VariablesContext';
 import {
   CodeTabType,
   ExecuteRequestResponse,
@@ -23,6 +23,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAuth();
+  const { replaceVariables, variables } = useVariables();
 
   const [config, setConfig] = useState<RestClientConfig>({
     method: initialConfig.method || 'GET',
@@ -30,11 +31,9 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     headers: initialConfig.headers || { 'Content-Type': 'application/json' },
     body: initialConfig.body || '',
   });
-
   const [response, setResponse] = useState<RestClientResponse | null>(null);
   const [error, setError] = useState<RestClientError | null>(null);
   const [loading, setLoading] = useState(false);
-
   const [activeTab, setActiveTab] = useState<TabType>('headers');
   const [activeCodeTab, setActiveCodeTab] = useState<CodeTabType>('curl');
   const [generatedCode, setGeneratedCode] = useState<string>('');
@@ -44,27 +43,21 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     if (!config.url) {
       return;
     }
-
     try {
       const encodedUrl = btoa(config.url);
       const shouldIncludeBody = ['POST', 'PUT', 'PATCH'].includes(config.method) && config.body;
       const encodedBody = shouldIncludeBody ? btoa(config.body) : btoa('{}');
-
       const searchParams = new URLSearchParams();
       Object.entries(config.headers).forEach(([key, value]) => {
         if (key && value) {
           searchParams.set(key, encodeURIComponent(value));
         }
       });
-
       const locale = pathname.split('/')[1] || 'en';
-
       let newUrl = `/${locale}/rest/${config.method}/${encodedUrl}/${encodedBody}`;
-
       if (searchParams.toString()) {
         newUrl += `?${searchParams.toString()}`;
       }
-
       router.replace(newUrl, { scroll: false });
     } catch {
       return;
@@ -82,17 +75,27 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     } else {
       setGeneratedCode('');
     }
-  }, [config, activeCodeTab]);
+  }, [config, activeCodeTab, variables]);
 
   const generateCode = useCallback(async () => {
     if (!config.url) {
       setGeneratedCode('');
       return;
     }
-
     setCodeLoading(true);
-
     try {
+      const processedConfig = {
+        ...config,
+        url: replaceVariables(config.url),
+        headers: Object.fromEntries(
+          Object.entries(config.headers).map(([key, value]) => [
+            replaceVariables(key),
+            replaceVariables(value),
+          ]),
+        ),
+        body: replaceVariables(config.body),
+      };
+
       const response = await fetch('/api/generate-code', {
         method: 'POST',
         headers: {
@@ -100,15 +103,13 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
         },
         body: JSON.stringify({
           selectedLanguage: activeCodeTab,
-          method: config.method,
-          url: config.url,
-          headers: config.headers,
-          body: config.body,
+          method: processedConfig.method,
+          url: processedConfig.url,
+          headers: processedConfig.headers,
+          body: processedConfig.body,
         }),
       });
-
       const data: GeneratedCodeResponse = await response.json();
-
       if (data.success) {
         setGeneratedCode(data.code);
       } else {
@@ -119,7 +120,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     } finally {
       setCodeLoading(false);
     }
-  }, [config, activeCodeTab]);
+  }, [config, activeCodeTab, replaceVariables, variables]);
 
   const updateConfig = useCallback((updates: Partial<RestClientConfig>) => {
     setConfig((prev) => ({ ...prev, ...updates }));
@@ -149,7 +150,6 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
   const updateHeaderKey = useCallback(
     (oldKey: string, newKey: string) => {
       if (oldKey === newKey) return;
-
       const newHeaders = { ...config.headers };
       const value = newHeaders[oldKey];
       delete newHeaders[oldKey];
@@ -193,37 +193,44 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
       toast.warning('Please enter a URL');
       return;
     }
-
     setLoading(true);
     setError(null);
     setResponse(null);
 
     try {
+      const processedConfig = {
+        ...config,
+        url: replaceVariables(config.url),
+        headers: Object.fromEntries(
+          Object.entries(config.headers).map(([key, value]) => [
+            replaceVariables(key),
+            replaceVariables(value),
+          ]),
+        ),
+        body: replaceVariables(config.body),
+      };
+
       const response = await fetch('/api/execute-request', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          method: config.method,
-          url: config.url,
-          headers: config.headers,
-          body: config.body,
+          method: processedConfig.method,
+          url: processedConfig.url,
+          headers: processedConfig.headers,
+          body: processedConfig.body,
           userId: user?.id,
         }),
       });
-
       const data: ExecuteRequestResponse = await response.json();
-
       if (data.success && data.response) {
         setResponse(data.response);
-
         if (data.response.statusCode >= 200 && data.response.statusCode < 300) {
           toast.success(`Request successful (${data.response.statusCode})`);
         } else {
           toast.warning(`Request completed with status ${data.response.statusCode}`);
         }
-
         if (user?.id) {
           toast.info(t('requestSaved'));
         }
@@ -255,7 +262,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     } finally {
       setLoading(false);
     }
-  }, [config, user?.id, t]);
+  }, [config, user?.id, t, replaceVariables]);
 
   const getStatusCodeClass = useCallback((statusCode: number) => {
     if (statusCode >= 200 && statusCode < 300) return 'success';
@@ -277,6 +284,18 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
       <div className={styles.restClient}>
         <section className={styles.requestSection}>
           <h1 className={styles.title}>{t('title')}</h1>
+          {variables.length > 0 && (
+            <div className={styles.variablesInfo}>
+              <span>{t('availableVariables')}: </span>
+              {variables.map((variable, index) => (
+                <span key={variable.name}>
+                  <code className={styles.variableTag}>{`{{${variable.name}}}`}</code>
+                  {index < variables.length - 1 && ', '}
+                </span>
+              ))}
+            </div>
+          )}
+
           <div className={styles.methodUrlRow}>
             <select
               value={config.method}
@@ -291,15 +310,14 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
                 </option>
               ))}
             </select>
-
             <input
               type="url"
               value={config.url}
               onChange={(e) => updateConfig({ url: e.target.value })}
-              placeholder="https://api.example.com/endpoint"
+              placeholder="https://api.example.com/{{endpoint}}"
               className={styles.urlInput}
+              title={config.url ? replaceVariables(config.url) : ''}
             />
-
             <button
               onClick={sendRequest}
               disabled={!config.url || loading}
@@ -308,7 +326,6 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
               {t('sendRequest')}
             </button>
           </div>
-
           <div className={styles.tabsContainer}>
             <div className={styles.tabs}>
               <button
@@ -324,7 +341,6 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
                 {t('body')}
               </button>
             </div>
-
             <div className={styles.tabContent}>
               {activeTab === 'headers' && (
                 <div className={styles.headersContainer}>
@@ -336,6 +352,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
                         onChange={(e) => updateHeaderKey(key, e.target.value)}
                         placeholder={t('key')}
                         className={styles.headerInput}
+                        title={key ? replaceVariables(key) : ''}
                       />
                       <input
                         type="text"
@@ -343,6 +360,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
                         onChange={(e) => updateHeaderValue(key, e.target.value)}
                         placeholder={t('value')}
                         className={styles.headerInput}
+                        title={value ? replaceVariables(value) : ''}
                       />
                       <button onClick={() => removeHeader(key)} className={styles.removeButton}>
                         {t('removeHeader')}
@@ -354,7 +372,6 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
                   </button>
                 </div>
               )}
-
               {activeTab === 'body' && (
                 <div className={styles.bodyContainer}>
                   <div className={styles.bodyActions}>
@@ -365,8 +382,9 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
                   <textarea
                     value={config.body}
                     onChange={(e) => updateConfig({ body: e.target.value })}
-                    placeholder='{"key": "value"}'
+                    placeholder='{"key": "{{value}}"}'
                     className={styles.bodyTextarea}
+                    title={config.body ? replaceVariables(config.body) : ''}
                   />
                 </div>
               )}
@@ -428,7 +446,6 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
               </button>
             </div>
           </div>
-
           {config.url ? (
             <div className={styles.codeBlock}>
               <button
@@ -471,9 +488,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
               </div>
             )}
           </div>
-
           {error && <div className={styles.errorMessage}>{error.message}</div>}
-
           {response ? (
             <div className={styles.responseBody}>{response.responseBody || t('noResponse')}</div>
           ) : (

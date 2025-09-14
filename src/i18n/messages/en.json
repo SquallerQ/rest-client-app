@@ -46,7 +46,9 @@
     "corsError": "CORS error - request blocked by browser",
     "requestFailed": "Request failed",
     "invalidJson": "Invalid JSON format",
-    "requestSaved": "Request saved to history"
+    "requestSaved": "Request saved to history",
+    "availableVariables": "Available variables",
+    "variablesReplaced": "Variables will be replaced with their values when sending the request"
   },
   "history": {
     "history": "History",
@@ -69,5 +71,35 @@
     "error": "Error",
     "errorMessage": "Error Message",
     "errorCode": "Error Code"
+  },
+  "variables": {
+    "loading": "Loading variables...",
+    "title": "Variables",
+    "description": "Manage variables for your REST API requests.",
+    "addVariable": "Add Variable",
+    "variableName": "Variable Name",
+    "variableValue": "Value",
+    "variableNamePlaceholder": "e.g., endpoint",
+    "variableValuePlaceholder": "e.g., posts",
+    "existingVariables": "Existing Variables",
+    "noVariables": "No variables defined yet",
+    "noVariablesHint": "Add a variable to use in your API requests",
+    "name": "Name",
+    "value": "Value",
+    "reference": "Reference",
+    "edit": "Edit",
+    "remove": "Remove",
+    "save": "Save",
+    "cancel": "Cancel",
+    "copyReference": "Copy reference to clipboard",
+    "variableNameRequired": "Variable name is required",
+    "invalidVariableName": "Variable name must start with a letter or underscore and contain only letters, numbers, or underscores",
+    "variableExists": "A variable with this name already exists",
+    "variableAdded": "Variable added successfully",
+    "variableUpdated": "Variable updated successfully",
+    "variableRemoved": "Variable removed successfully",
+    "referenceCopied": "Variable reference copied to clipboard",
+    "copyFailed": "Failed to copy to clipboard",
+    "emptyValue": "(empty)"
   }
 }

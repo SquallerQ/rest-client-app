@@ -46,7 +46,9 @@
     "corsError": "Ошибка CORS - запрос заблокирован браузером",
     "requestFailed": "Запрос не выполнен",
     "invalidJson": "Неверный формат JSON",
-    "requestSaved": "Запрос сохранен в истории"
+    "requestSaved": "Запрос сохранен в истории",
+    "availableVariables": "Доступные переменные",
+    "variablesReplaced": "Переменные будут заменены на их значения при отправке запроса"
   },
   "history": {
     "history": "История",
@@ -69,5 +71,35 @@
     "error": "Ошибка",
     "errorMessage": "Сообщение об ошибке",
     "errorCode": "Код ошибки"
+  },
+  "variables": {
+    "loading": "Загрузка переменных...",
+    "title": "Переменные",
+    "description": "Управляйте переменными для ваших REST API запросов.",
+    "addVariable": "Добавить переменную",
+    "variableName": "Имя переменной",
+    "variableValue": "Значение",
+    "variableNamePlaceholder": "напр., endpoint",
+    "variableValuePlaceholder": "напр., posts",
+    "existingVariables": "Существующие переменные",
+    "noVariables": "Переменные ещё не определены",
+    "noVariablesHint": "Добавьте переменную, чтобы использовать её в ваших API запросах",
+    "name": "Имя",
+    "value": "Значение",
+    "reference": "Ссылка",
+    "edit": "Редактировать",
+    "remove": "Удалить",
+    "save": "Сохранить",
+    "cancel": "Отменить",
+    "copyReference": "Скопировать ссылку в буфер обмена",
+    "variableNameRequired": "Имя переменной обязательно",
+    "invalidVariableName": "Имя переменной должно начинаться с буквы или подчёркивания и содержать только буквы, цифры или подчёркивания",
+    "variableExists": "Переменная с таким именем уже существует",
+    "variableAdded": "Переменная успешно добавлена",
+    "variableUpdated": "Переменная успешно обновлена",
+    "variableRemoved": "Переменная успешно удалена",
+    "referenceCopied": "Ссылка на переменную скопирована в буфер обмена",
+    "copyFailed": "Не удалось скопировать в буфер обмена",
+    "emptyValue": "(пусто)"
   }
 }
