@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getErrorData } from '~/utils/error';
+import { ServerFirestoreService } from '~/lib/server-firestore-service';
+import { errorLog, getErrorData } from '~/utils/error';
 import { ExecuteRequestBody, ExecuteRequestResponse } from './types';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as ExecuteRequestBody;
+    const body = (await request.json()) as ExecuteRequestBody & { userId?: string };
 
     if (!body.method || !body.url) {
       return NextResponse.json(
@@ -20,6 +21,7 @@ export async function POST(request: NextRequest) {
     }
 
     const startTime = Date.now();
+    const requestSize = new Blob([JSON.stringify(body)]).size;
 
     try {
       const fetchOptions: RequestInit = {
@@ -65,6 +67,27 @@ export async function POST(request: NextRequest) {
         headers: responseHeaders,
       };
 
+      if (body.userId) {
+        try {
+          await ServerFirestoreService.addRequestHistory(body.userId, {
+            method: body.method,
+            url: body.url,
+            headers: body.headers || {},
+            body: body.body || '',
+            response: {
+              statusCode: responseData.statusCode,
+              responseBody: responseData.responseBody,
+              responseSize: responseData.responseSize,
+            },
+            duration: responseData.duration,
+            requestSize,
+            errorDetails: null,
+          });
+        } catch (historyError) {
+          errorLog('Failed to save request history:', historyError);
+        }
+      }
+
       return NextResponse.json({
         success: true,
         response: responseData,
@@ -85,6 +108,29 @@ export async function POST(request: NextRequest) {
           errorType = 'cors';
         } else {
           errorMessage = fetchError.message;
+        }
+      }
+
+      if (body.userId) {
+        try {
+          await ServerFirestoreService.addRequestHistory(body.userId, {
+            method: body.method,
+            url: body.url,
+            headers: body.headers || {},
+            body: body.body || '',
+            response: {
+              statusCode: 0,
+              responseBody: '',
+              responseSize: 0,
+            },
+            duration,
+            requestSize,
+            errorDetails: {
+              message: errorMessage,
+            },
+          });
+        } catch (historyError) {
+          errorLog('Failed to save error request history:', historyError);
         }
       }
 

@@ -47,6 +47,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const transformedUser = transformFirebaseUser(userCredential.user);
       setUser(transformedUser);
+      document.cookie = `auth-user-id=${transformedUser.id}; path=/; secure; samesite=strict; max-age=86400`;
     } catch (error) {
       const firebaseError = error as FirebaseError;
       throw new Error(getErrorMessage(firebaseError.code));
@@ -61,6 +62,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const transformedUser = transformFirebaseUser(userCredential.user);
       setUser(transformedUser);
+      document.cookie = `auth-user-id=${transformedUser.id}; path=/; secure; samesite=strict; max-age=86400`;
     } catch (error) {
       const firebaseError = error as FirebaseError;
       throw new Error(getErrorMessage(firebaseError.code));
@@ -73,6 +75,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       await signOut(auth);
       setUser(null);
+      document.cookie = 'auth-user-id=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
     } catch (error) {
       const firebaseError = error as FirebaseError;
       throw new Error(getErrorMessage(firebaseError.code));
@@ -103,12 +106,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (firebaseUser) {
         const transformedUser = transformFirebaseUser(firebaseUser);
         setUser(transformedUser);
+        document.cookie = `auth-user-id=${transformedUser.id}; path=/; secure; samesite=strict; max-age=86400`;
       } else {
         setUser(null);
+        document.cookie = 'auth-user-id=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       }
       setLoading(false);
     });
-
     return () => unsubscribe();
   }, []);
 

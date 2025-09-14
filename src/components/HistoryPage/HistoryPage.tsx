@@ -1,37 +1,25 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from '~/components/ToastProvider/ToastProvider';
-import { useAuth } from '~/context/AuthContext';
 import { useRouter } from '~/i18n/navigation';
-import { FirestoreService } from '~/services/firestoreService';
 import { RequestHistory } from '~/types';
 import styles from './HistoryPage.module.scss';
 
-export function HistoryPageClient() {
+interface HistoryPageProps {
+  initialHistory: RequestHistory[];
+  userId: string | null;
+}
+
+export function HistoryPage({ initialHistory, userId }: HistoryPageProps) {
   const t = useTranslations();
   const router = useRouter();
-  const { user } = useAuth();
-  const [history, setHistory] = useState<RequestHistory[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
+  const [history, setHistory] = useState<RequestHistory[]>(initialHistory);
+  const [isPending, startTransition] = useTransition();
 
   const toUrlSafeBase64 = (str: string): string => {
     return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-  };
-
-  const fetchHistory = async () => {
-    if (!user?.id) return;
-    try {
-      setLoading(true);
-      const userHistory = await FirestoreService.getUserRequestHistory(user.id);
-      setHistory(userHistory);
-    } catch {
-      toast.error(t('history.errorFetch'));
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleNavigateToRequest = (request: RequestHistory) => {
@@ -46,42 +34,68 @@ export function HistoryPageClient() {
     });
 
     const queryString = headerParams.toString();
-    const url = `/rest/${request.method}/${encodedUrl}/${encodedBody}${queryString ? `?${queryString}` : ''}`;
+    const url = `/rest/${request.method}/${encodedUrl}/${encodedBody}${
+      queryString ? `?${queryString}` : ''
+    }`;
     router.push(url);
   };
 
   const handleDeleteRequest = async (historyId: string) => {
+    if (!userId) {
+      toast.error('Authentication required');
+      return;
+    }
+
     const confirmed = window.confirm(t('history.confirmDelete'));
     if (!confirmed) return;
 
-    try {
-      setActionLoading(true);
-      await FirestoreService.deleteRequestHistory(historyId);
-      setHistory((prev) => prev.filter((item) => item.id !== historyId));
-      toast.success(t('history.deleteSuccess'));
-    } catch {
-      toast.error(t('history.errorDelete'));
-    } finally {
-      setActionLoading(false);
-    }
+    startTransition(async () => {
+      try {
+        const response = await fetch(`/api/history?userId=${userId}&historyId=${historyId}`, {
+          method: 'DELETE',
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          setHistory((prev) => prev.filter((item) => item.id !== historyId));
+          toast.success(t('history.deleteSuccess'));
+        } else {
+          toast.error(data.error || 'Failed to delete request');
+        }
+      } catch {
+        toast.error(t('history.errorDelete'));
+      }
+    });
   };
 
   const handleClearAllHistory = async () => {
-    if (!user?.id) return;
+    if (!userId) {
+      toast.error('Authentication required');
+      return;
+    }
 
     const confirmed = window.confirm(t('history.confirmClear'));
     if (!confirmed) return;
 
-    try {
-      setActionLoading(true);
-      await FirestoreService.clearUserHistory(user.id);
-      setHistory([]);
-      toast.success(t('history.clearSuccess'));
-    } catch {
-      toast.error(t('history.errorClear'));
-    } finally {
-      setActionLoading(false);
-    }
+    startTransition(async () => {
+      try {
+        const response = await fetch(`/api/history?userId=${userId}&clearAll=true`, {
+          method: 'DELETE',
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          setHistory([]);
+          toast.success(t('history.clearSuccess'));
+        } else {
+          toast.error(data.error || 'Failed to clear history');
+        }
+      } catch {
+        toast.error(t('history.errorClear'));
+      }
+    });
   };
 
   const formatTimestamp = (timestamp: string): string => {
@@ -107,16 +121,19 @@ export function HistoryPageClient() {
     return 'other';
   };
 
-  useEffect(() => {
-    fetchHistory();
-  }, [user?.id]);
-
-  if (loading) {
+  if (!userId) {
     return (
       <main className={styles.main}>
         <div className={styles.container}>
           <h1 className={styles.title}>{t('history.history')}</h1>
-          <div className={styles.loading}>{t('rest.loading')}</div>
+          <div className={styles.noHistory}>
+            <p className={styles.noHistoryText}>Please sign in to view your request history</p>
+            <div className={styles.suggestions}>
+              <button className={styles.restButton} onClick={() => router.push('/sign-in')}>
+                Sign In
+              </button>
+            </div>
+          </div>
         </div>
       </main>
     );
@@ -143,9 +160,9 @@ export function HistoryPageClient() {
               <button
                 className={styles.clearButton}
                 onClick={handleClearAllHistory}
-                disabled={history.length === 0 || actionLoading}
+                disabled={history.length === 0 || isPending}
               >
-                {actionLoading ? t('history.clearing') : t('history.clearAll')}
+                {isPending ? t('history.clearing') : t('history.clearAll')}
               </button>
             </div>
 
@@ -184,9 +201,9 @@ export function HistoryPageClient() {
 
                     {request.errorDetails && (
                       <div className={styles.errorDetails}>
-                        <span className={styles.errorMessage}> {request.errorDetails.message}</span>
+                        <span className={styles.errorMessage}>{request.errorDetails.message}</span>
                         {request.errorDetails.code && (
-                          <span className={styles.errorCode}> ({request.errorDetails.code})</span>
+                          <span className={styles.errorCode}>({request.errorDetails.code})</span>
                         )}
                       </div>
                     )}
@@ -198,7 +215,7 @@ export function HistoryPageClient() {
                       e.stopPropagation();
                       handleDeleteRequest(request.id);
                     }}
-                    disabled={actionLoading}
+                    disabled={isPending}
                   >
                     {t('history.delete')}
                   </button>

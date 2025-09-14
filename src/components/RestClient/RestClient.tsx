@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from '~/components/ToastProvider/ToastProvider';
-import { useRequestHistory } from '~/hooks/useRequestHistory';
+import { useAuth } from '~/context/AuthContext';
 import {
   CodeTabType,
   ExecuteRequestResponse,
@@ -22,7 +22,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
   const t = useTranslations('rest');
   const router = useRouter();
   const pathname = usePathname();
-  const { saveRequest } = useRequestHistory();
+  const { user } = useAuth();
 
   const [config, setConfig] = useState<RestClientConfig>({
     method: initialConfig.method || 'GET',
@@ -209,6 +209,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
           url: config.url,
           headers: config.headers,
           body: config.body,
+          userId: user?.id,
         }),
       });
 
@@ -223,22 +224,9 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
           toast.warning(`Request completed with status ${data.response.statusCode}`);
         }
 
-        await saveRequest({
-          method: config.method,
-          url: config.url,
-          headers: config.headers,
-          body: config.body,
-          response: {
-            statusCode: data.response.statusCode,
-            responseBody: data.response.responseBody,
-            responseSize: data.response.responseSize,
-          },
-          duration: data.response.duration,
-          requestSize: new Blob([JSON.stringify(config)]).size,
-          errorDetails: null,
-        });
-
-        toast.info(t('requestSaved'));
+        if (user?.id) {
+          toast.info(t('requestSaved'));
+        }
       } else if (data.error) {
         const allowedTypes: RestClientError['type'][] = [
           'network',
@@ -253,30 +241,8 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
             ? (data.error.type as RestClientError['type'])
             : 'unknown',
         };
-
         setError(errorDetails);
         toast.error(errorDetails.message);
-
-        try {
-          await saveRequest({
-            method: config.method,
-            url: config.url,
-            headers: config.headers,
-            body: config.body,
-            response: {
-              statusCode: 0,
-              responseBody: '',
-              responseSize: 0,
-            },
-            duration: data.error.duration || 0,
-            requestSize: new Blob([JSON.stringify(config)]).size,
-            errorDetails: {
-              message: errorDetails.message,
-            },
-          });
-        } catch {
-          toast.error('Failed to save request to history');
-        }
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
@@ -284,13 +250,12 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
         message: `Client error: ${errorMessage}`,
         type: 'unknown',
       };
-
       setError(errorDetails);
       toast.error(errorDetails.message);
     } finally {
       setLoading(false);
     }
-  }, [config, saveRequest, t]);
+  }, [config, user?.id, t]);
 
   const getStatusCodeClass = useCallback((statusCode: number) => {
     if (statusCode >= 200 && statusCode < 300) return 'success';
