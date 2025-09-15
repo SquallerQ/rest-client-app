@@ -1,17 +1,102 @@
 .footer {
-  bottom: 0;
   display: flex;
-  height: 50px;
-  flex-direction: row;
   justify-content: center;
-  padding: 1rem;
-  place-items: center center;
+  padding: 1rem 2rem;
+  border-top: 1px solid var(--border-color);
+  background-color: var(--background-color);
+  box-shadow: 0 -2px 8px rgb(0 0 0 / 5%);
+  transition: all 0.3s ease;
 }
 
-.content {
-  display: flex;
+.footerContainer {
   width: 100%;
-  flex-direction: row;
+  max-width: 1200px;
+}
+
+.footerContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.footerLinks {
+  display: flex;
+  gap: 1rem;
+}
+
+.footerLink {
+  display: flex;
+  align-items: center;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  color: var(--text-color);
+  font-weight: 500;
+  gap: 0.6rem;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.2s ease;
+
+  &:hover,
+  &:focus {
+    background-color: var(--nav-hover);
+    color: #fff;
+  }
+
+  &:focus {
+    outline: 3px solid rgb(0 0 0 / 6%);
+    outline-offset: 3px;
+  }
+}
+
+.avatarWrapper {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  align-items: center;
   justify-content: center;
-  gap: 20px;
+  padding: 3px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  background-color: var(--background-color);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s ease;
+}
+
+.avatar {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.footerLink:hover .avatarWrapper,
+.footerLink:focus .avatarWrapper {
+  border-color: var(--button-hover);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 8%);
+  transform: translateY(-2px);
+}
+
+.footerLink:hover .avatar,
+.footerLink:focus .avatar {
+  transform: scale(1.12);
+}
+
+.schoolIcon {
+  width: 40px;
+  height: 40px;
+}
+
+.footerText {
+  color: var(--text-color);
+  font-size: 0.9rem;
+  opacity: 0.85;
 }
