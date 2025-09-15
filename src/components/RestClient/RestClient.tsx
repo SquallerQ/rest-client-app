@@ -9,6 +9,7 @@ import {
   CodeTabType,
   ExecuteRequestResponse,
   GeneratedCodeResponse,
+  HeaderItem,
   HTTP_METHODS,
   RestClientConfig,
   RestClientError,
@@ -25,12 +26,20 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
   const { user } = useAuth();
   const { replaceVariables, variables } = useVariables();
 
-  const [config, setConfig] = useState<RestClientConfig>({
+  const initialHeaders = Object.entries(
+    initialConfig.headers || { 'Content-Type': 'application/json' },
+  ).map(([key, value], index) => ({
+    id: `header-${index}`,
+    key,
+    value,
+  }));
+
+  const [config, setConfig] = useState<Omit<RestClientConfig, 'headers'>>({
     method: initialConfig.method || 'GET',
     url: initialConfig.url || '',
-    headers: initialConfig.headers || { 'Content-Type': 'application/json' },
     body: initialConfig.body || '',
   });
+  const [headers, setHeaders] = useState<HeaderItem[]>(initialHeaders);
   const [response, setResponse] = useState<RestClientResponse | null>(null);
   const [error, setError] = useState<RestClientError | null>(null);
   const [loading, setLoading] = useState(false);
@@ -38,6 +47,18 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
   const [activeCodeTab, setActiveCodeTab] = useState<CodeTabType>('curl');
   const [generatedCode, setGeneratedCode] = useState<string>('');
   const [codeLoading, setCodeLoading] = useState(false);
+
+  const getHeadersObject = useCallback(() => {
+    return headers.reduce(
+      (acc, header) => {
+        if (header.key.trim()) {
+          acc[header.key] = header.value;
+        }
+        return acc;
+      },
+      {} as Record<string, string>,
+    );
+  }, [headers]);
 
   const updateUrl = useCallback(() => {
     if (!config.url) {
@@ -48,7 +69,8 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
       const shouldIncludeBody = ['POST', 'PUT', 'PATCH'].includes(config.method) && config.body;
       const encodedBody = shouldIncludeBody ? btoa(config.body) : btoa('{}');
       const searchParams = new URLSearchParams();
-      Object.entries(config.headers).forEach(([key, value]) => {
+      const headersObj = getHeadersObject();
+      Object.entries(headersObj).forEach(([key, value]) => {
         if (key && value) {
           searchParams.set(key, encodeURIComponent(value));
         }
@@ -62,10 +84,10 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     } catch {
       return;
     }
-  }, [config, router, pathname]);
+  }, [config, getHeadersObject, router, pathname]);
 
   useEffect(() => {
-    const timeoutId = setTimeout(updateUrl, 500);
+    const timeoutId = setTimeout(updateUrl, 1000);
     return () => clearTimeout(timeoutId);
   }, [updateUrl]);
 
@@ -75,7 +97,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     } else {
       setGeneratedCode('');
     }
-  }, [config, activeCodeTab, variables]);
+  }, [config, headers, activeCodeTab, variables]);
 
   const generateCode = useCallback(async () => {
     if (!config.url) {
@@ -84,11 +106,12 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     }
     setCodeLoading(true);
     try {
+      const headersObj = getHeadersObject();
       const processedConfig = {
         ...config,
         url: replaceVariables(config.url),
         headers: Object.fromEntries(
-          Object.entries(config.headers).map(([key, value]) => [
+          Object.entries(headersObj).map(([key, value]) => [
             replaceVariables(key),
             replaceVariables(value),
           ]),
@@ -120,53 +143,30 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     } finally {
       setCodeLoading(false);
     }
-  }, [config, activeCodeTab, replaceVariables, variables]);
+  }, [config, headers, activeCodeTab, replaceVariables, variables, getHeadersObject]);
 
-  const updateConfig = useCallback((updates: Partial<RestClientConfig>) => {
+  const updateConfig = useCallback((updates: Partial<Omit<RestClientConfig, 'headers'>>) => {
     setConfig((prev) => ({ ...prev, ...updates }));
   }, []);
 
-  const updateHeaders = useCallback(
-    (headers: Record<string, string>) => {
-      updateConfig({ headers });
-    },
-    [updateConfig],
-  );
-
   const addHeader = useCallback(() => {
-    const newKey = `header-${Date.now()}`;
-    updateHeaders({ ...config.headers, [newKey]: '' });
-  }, [config.headers, updateHeaders]);
+    const newId = `header-${Date.now()}`;
+    setHeaders((prev) => [...prev, { id: newId, key: '', value: '' }]);
+  }, []);
 
-  const removeHeader = useCallback(
-    (key: string) => {
-      const newHeaders = { ...config.headers };
-      delete newHeaders[key];
-      updateHeaders(newHeaders);
-    },
-    [config.headers, updateHeaders],
-  );
+  const removeHeader = useCallback((id: string) => {
+    setHeaders((prev) => prev.filter((header) => header.id !== id));
+  }, []);
 
-  const updateHeaderKey = useCallback(
-    (oldKey: string, newKey: string) => {
-      if (oldKey === newKey) return;
-      const newHeaders = { ...config.headers };
-      const value = newHeaders[oldKey];
-      delete newHeaders[oldKey];
-      if (newKey) {
-        newHeaders[newKey] = value;
-      }
-      updateHeaders(newHeaders);
-    },
-    [config.headers, updateHeaders],
-  );
+  const updateHeaderKey = useCallback((id: string, newKey: string) => {
+    setHeaders((prev) =>
+      prev.map((header) => (header.id === id ? { ...header, key: newKey } : header)),
+    );
+  }, []);
 
-  const updateHeaderValue = useCallback(
-    (key: string, value: string) => {
-      updateHeaders({ ...config.headers, [key]: value });
-    },
-    [config.headers, updateHeaders],
-  );
+  const updateHeaderValue = useCallback((id: string, value: string) => {
+    setHeaders((prev) => prev.map((header) => (header.id === id ? { ...header, value } : header)));
+  }, []);
 
   const prettifyJson = useCallback(() => {
     try {
@@ -198,11 +198,12 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     setResponse(null);
 
     try {
+      const headersObj = getHeadersObject();
       const processedConfig = {
         ...config,
         url: replaceVariables(config.url),
         headers: Object.fromEntries(
-          Object.entries(config.headers).map(([key, value]) => [
+          Object.entries(headersObj).map(([key, value]) => [
             replaceVariables(key),
             replaceVariables(value),
           ]),
@@ -262,7 +263,7 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
     } finally {
       setLoading(false);
     }
-  }, [config, user?.id, t, replaceVariables]);
+  }, [config, headers, user?.id, t, replaceVariables, getHeadersObject]);
 
   const getStatusCodeClass = useCallback((statusCode: number) => {
     if (statusCode >= 200 && statusCode < 300) return 'success';
@@ -344,25 +345,28 @@ export const RestClient: React.FC<RestClientProps> = ({ initialConfig = {} }) =>
             <div className={styles.tabContent}>
               {activeTab === 'headers' && (
                 <div className={styles.headersContainer}>
-                  {Object.entries(config.headers).map(([key, value]) => (
-                    <div key={key} className={styles.headerRow}>
+                  {headers.map((header) => (
+                    <div key={header.id} className={styles.headerRow}>
                       <input
                         type="text"
-                        value={key}
-                        onChange={(e) => updateHeaderKey(key, e.target.value)}
+                        value={header.key}
+                        onChange={(e) => updateHeaderKey(header.id, e.target.value)}
                         placeholder={t('key')}
                         className={styles.headerInput}
-                        title={key ? replaceVariables(key) : ''}
+                        title={header.key ? replaceVariables(header.key) : ''}
                       />
                       <input
                         type="text"
-                        value={value}
-                        onChange={(e) => updateHeaderValue(key, e.target.value)}
+                        value={header.value}
+                        onChange={(e) => updateHeaderValue(header.id, e.target.value)}
                         placeholder={t('value')}
                         className={styles.headerInput}
-                        title={value ? replaceVariables(value) : ''}
+                        title={header.value ? replaceVariables(header.value) : ''}
                       />
-                      <button onClick={() => removeHeader(key)} className={styles.removeButton}>
+                      <button
+                        onClick={() => removeHeader(header.id)}
+                        className={styles.removeButton}
+                      >
                         {t('removeHeader')}
                       </button>
                     </div>

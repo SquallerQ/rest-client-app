@@ -64,3 +64,9 @@ export interface ExecuteRequestResponse {
     duration?: number;
   };
 }
+
+export interface HeaderItem {
+  id: string;
+  key: string;
+  value: string;
+}
