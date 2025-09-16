@@ -1,41 +1,5 @@
-export type CodeTabType =
-  | 'curl'
-  | 'javascript'
-  | 'python'
-  | 'nodejs'
-  | 'java'
-  | 'csharp'
-  | 'go'
-  | 'xhr';
-
-export type TabType = 'headers' | 'body';
-
-export interface RestClientResponse {
-  statusCode: number;
-  statusText: string;
-  responseBody: string;
-  responseSize: number;
-  duration: number;
-  headers: Record<string, string>;
-}
-
-export interface RestClientError {
-  message: string;
-  code?: string;
-  type: 'network' | 'cors' | 'timeout' | 'parse' | 'unknown';
-}
-
-export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
-
-export const HTTP_METHODS: HttpMethod[] = [
-  'GET',
-  'POST',
-  'PUT',
-  'DELETE',
-  'PATCH',
-  'HEAD',
-  'OPTIONS',
-];
+export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'] as const;
+export type HttpMethod = (typeof HTTP_METHODS)[number];
 
 export interface RestClientConfig {
   method: HttpMethod;
@@ -44,29 +8,48 @@ export interface RestClientConfig {
   body: string;
 }
 
-export interface RestClientProps {
-  initialConfig?: Partial<RestClientConfig>;
+export interface HeaderItem {
+  id: string;
+  key: string;
+  value: string;
 }
 
-export interface GeneratedCodeResponse {
-  success: boolean;
-  code: string;
-  language: string;
-  error?: string;
+export interface RestClientResponse {
+  statusCode: number;
+  statusText: string;
+  responseBody: string;
+  responseSize: number;
+  duration: number;
+}
+
+export interface RestClientError {
+  message: string;
+  type: 'network' | 'cors' | 'timeout' | 'parse' | 'unknown';
 }
 
 export interface ExecuteRequestResponse {
   success: boolean;
   response?: RestClientResponse;
-  error?: {
-    message: string;
-    type: RestClientError['type'];
-    duration?: number;
-  };
+  error?: RestClientError;
 }
 
-export interface HeaderItem {
-  id: string;
-  key: string;
-  value: string;
+export interface GeneratedCodeResponse {
+  success: boolean;
+  code: string;
+  error?: string;
+}
+
+export type TabType = 'headers' | 'body';
+export type CodeTabType =
+  | 'curl'
+  | 'javascript'
+  | 'xhr'
+  | 'python'
+  | 'nodejs'
+  | 'java'
+  | 'csharp'
+  | 'go';
+
+export interface RestClientProps {
+  initialConfig?: Partial<RestClientConfig>;
 }
